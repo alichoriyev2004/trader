@@ -13,7 +13,7 @@
     color: #fff;
   }
   h1 { text-align: center; color: #fff; }
-  form { max-width: 500px; margin: 0 auto 20px; display: flex; flex-direction: column; gap: 10px; }
+  form { max-width: 500px; margin: 20px auto; display: flex; flex-direction: column; gap: 10px; }
   input, textarea, button { padding: 8px; font-size: 16px; width: 100%; border-radius: 5px; border: none; }
   button { cursor: pointer; background-color: #4CAF50; color: #fff; transition: 0.3s; }
   button:hover { background-color: #45a049; }
@@ -27,13 +27,26 @@
   #stats p { margin: 5px 0; font-weight: bold; }
   canvas { max-width: 700px; margin: 0 auto; display: block; background: rgba(0,0,0,0.1); border-radius: 8px; padding: 10px; }
 
+  /* Kirish oynasi */
+  #loginScreen { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); display:flex; justify-content:center; align-items:center; flex-direction:column; z-index:9999; }
+  #loginScreen input { width: 250px; margin-bottom: 10px; }
+  #loginScreen button { width: 100px; }
+
   @media (max-width: 600px) {
     body { padding: 10px; }
     table, th, td { font-size: 12px; }
+    #loginScreen input { width: 150px; }
+    #loginScreen button { width: 80px; }
   }
 </style>
 </head>
 <body>
+
+<div id="loginScreen">
+  <h2>Kiruvchi kodni kiriting</h2>
+  <input type="password" id="passwordInput" placeholder="Kod">
+  <button onclick="checkPassword()">Kirish</button>
+</div>
 
 <h1>Staristika Alicho</h1>
 
@@ -63,12 +76,21 @@
   <tbody id="tableBody"></tbody>
 </table>
 
-<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
 const API_URL = "https://68bf023b9c70953d96ee79ca.mockapi.io/foyda/id";
+const password = "alicho"; // Kirish kodi
 let profitChart;
+
+// Kirish kodi tekshirish
+function checkPassword() {
+  const input = document.getElementById("passwordInput").value;
+  if(input === password) {
+    document.getElementById("loginScreen").style.display = "none";
+  } else {
+    alert("Kod xato!");
+  }
+}
 
 async function fetchData() {
   const res = await fetch(API_URL);
@@ -78,10 +100,9 @@ async function fetchData() {
 
   let totalProfit = 0;
   let totalLoss = 0;
-
-  // Chart uchun data
   let chartLabels = [];
   let chartData = [];
+  let chartColors = [];
 
   data.forEach(item => {
     const date = new Date(item.date * 1000).toLocaleString();
@@ -101,6 +122,7 @@ async function fetchData() {
 
     chartLabels.push(date);
     chartData.push(Number(item.amount));
+    chartColors.push(item.amount > 0 ? 'lime' : 'red');
   });
 
   const average = data.length ? (data.reduce((sum, i) => sum + Number(i.amount), 0) / data.length).toFixed(2) : 0;
@@ -108,24 +130,21 @@ async function fetchData() {
   document.getElementById("totalLoss").innerText = totalLoss;
   document.getElementById("average").innerText = average;
 
-  // Chart yaratish yoki yangilash
   if(profitChart) {
     profitChart.data.labels = chartLabels;
     profitChart.data.datasets[0].data = chartData;
+    profitChart.data.datasets[0].backgroundColor = chartColors;
     profitChart.update();
   } else {
     const ctx = document.getElementById('profitChart').getContext('2d');
     profitChart = new Chart(ctx, {
-      type: 'line',
+      type: 'bar', // Tortburchak
       data: {
         labels: chartLabels,
         datasets: [{
           label: 'Foyda / Ziyon',
           data: chartData,
-          borderColor: 'lime',
-          backgroundColor: 'rgba(0,255,0,0.2)',
-          fill: true,
-          tension: 0.3
+          backgroundColor: chartColors
         }]
       },
       options: {
