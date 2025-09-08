@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trader Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f1724;
+      color: #fff;
+    }
+    header {
+      padding: 15px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 22px;
+      background: #1f2937;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .container {
+      padding: 15px;
+      max-width: 700px;
+      margin: auto;
+    }
+    .card {
+      background: #1f2937;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    input {
+      background: #111827;
+      color: #fff;
+    }
+    button {
+      background: #10b981;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #34d399;
+    }
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px;
+      background: #111827;
+      margin: 4px 0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .profit { color: #10b981; }
+    .loss { color: #ef4444; }
+    @media(max-width:480px) {
+      .entry { flex-direction: column; align-items: flex-start; }
+    }
+    /* Login screen */
+    #loginScreen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #0f1724;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #loginBox {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      width: 90%;
+      max-width: 300px;
+      text-align: center;
+    }
+    #loginBox h2 { margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="loginScreen">
+  <div id="loginBox">
+    <h2>🔑 Kirish</h2>
+    <input type="password" id="password" placeholder="Parolni kiriting">
+    <button onclick="checkPassword()">Kirish</button>
+    <p id="errorMsg" style="color:#ef4444; display:none; font-size:13px;">❌ Noto‘g‘ri parol</p>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<header>📊 Trader Dashboard</header>
+<div class="container" id="dashboard" style="display:none;">
+  <div class="card">
+    <form id="entryForm">
+      <input type="date" id="date" required>
+      <input type="number" id="amount" placeholder="Foyda (+) yoki Ziyon (-)" required>
+      <input type="text" id="note" placeholder="Izoh (ixtiyoriy)">
+      <button type="submit">➕ Qo'shish</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>📈 Statistik Grafik</h3>
+    <canvas id="profitChart"></canvas>
+  </div>
+  <div class="card">
+    <h3>📋 Natijalar</h3>
+    <div id="entries">⏳ Yuklanmoqda...</div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzUcnJ6WOGb5bdT8A49ZQMB89WPqnbP14wgYoK8lkWN5_fi3ewk6fwdnMFeTxSxQwX5mA/exec";
+const PASSWORD = "alicho";
+
+// Parol tekshirish
+function checkPassword(){
+  const input = document.getElementById("password").value;
+  if(input === PASSWORD){
+    document.getElementById("loginScreen").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+    loadEntries();
+  } else {
+    document.getElementById("errorMsg").style.display="block";
+  }
+}
+
+// Grafik
+let chart;
+function renderChart(data){
+  const ctx = document.getElementById('profitChart').getContext('2d');
+  if(chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(e=>e.date),
+      datasets: [{
+        label: 'Natija',
+        data: data.map(e=>e.amount),
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16,185,129,0.2)',
+        tension: 0.3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#fff' } } },
+      scales: {
+        x: { ticks: { color: '#fff' } },
+        y: { ticks: { color: '#fff' } }
+      }
+    }
+  });
+}
+
+// Natijalarni yuklash
+async function loadEntries(){
+  const res = await fetch(API_URL);
+  const data = await res.json();
+  const list = document.getElementById("entries");
+  list.innerHTML = "";
+  data.reverse().forEach(e=>{
+    const div = document.createElement("div");
+    div.className="entry";
+    div.innerHTML = `
+      <div>
+        <div><b>${e.date}</b></div>
+        <div>${e.note||''}</div>
+      </div>
+      <div class="${e.amount>=0?'profit':'loss'}">${e.amount}</div>`;
+    list.appendChild(div);
+  });
+  renderChart(data);
+}
+
+// Yangi yozuv qo'shish
+document.getElementById("entryForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const entry = {
+    date: document.getElementById("date").value,
+    amount: parseFloat(document.getElementById("amount").value),
+    note: document.getElementById("note").value
+  };
+  await fetch(API_URL, {
+    method:"POST",
+    body: JSON.stringify(entry),
+    headers:{"Content-Type":"application/json"}
+  });
+  e.target.reset();
+  loadEntries();
+});
+</script>
+</body>
+</html>
