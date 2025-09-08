@@ -1,159 +1,153 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trader Panel - Alicho</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trader Dashboard</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      margin: 0;
       background: #0f172a;
-      color: white;
-    }
-    header {
-      text-align: center;
-      padding: 20px;
-      background: #1e293b;
-    }
-    header h1 {
+      color: #f8fafc;
       margin: 0;
-      font-size: 24px;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
     }
     .container {
-      max-width: 600px;
-      margin: 20px auto;
-      padding: 20px;
       background: #1e293b;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+      width: 95%;
+      max-width: 500px;
     }
-    .hidden {
-      display: none;
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
     }
     input, button {
       width: 100%;
       padding: 10px;
-      margin: 8px 0;
-      border-radius: 6px;
+      margin: 5px 0;
+      border-radius: 8px;
       border: none;
       font-size: 16px;
     }
     input {
       background: #334155;
-      color: white;
+      color: #f8fafc;
     }
     button {
-      background: #10b981;
+      background: #22c55e;
       color: white;
       cursor: pointer;
+      font-weight: bold;
     }
     button:hover {
-      background: #059669;
+      background: #16a34a;
     }
-    .stats {
+    .hidden {
+      display: none;
+    }
+    .stat {
       margin-top: 20px;
       padding: 15px;
       background: #334155;
       border-radius: 8px;
     }
-    .log {
-      margin-top: 20px;
+    table {
+      width: 100%;
+      margin-top: 10px;
+      border-collapse: collapse;
     }
-    .log-item {
-      background: #475569;
-      padding: 10px;
-      margin: 5px 0;
-      border-radius: 6px;
-    }
-    @media (max-width: 600px) {
-      header h1 { font-size: 20px; }
-      input, button { font-size: 14px; }
+    th, td {
+      padding: 8px;
+      text-align: center;
+      border-bottom: 1px solid #475569;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>📊 Trader Panel - Alicho</h1>
-  </header>
-
-  <div class="container" id="login-screen">
-    <h2>Kirish</h2>
-    <input type="password" id="password" placeholder="Kod kiriting" />
-    <button onclick="login()">Kirish</button>
-    <p id="login-error" style="color: red; display: none;">❌ Kod noto‘g‘ri</p>
-  </div>
-
-  <div class="container hidden" id="main-screen">
-    <h2>Bugungi natija</h2>
-    <form id="trade-form">
-      <input type="date" name="date" required />
-      <input type="number" name="profit" placeholder="Foyda (+) yoki zarar (-)" required />
-      <button type="submit">Saqlash</button>
-    </form>
-
-    <div class="stats">
-      <h3>📈 Statistika</h3>
-      <p id="total-profit">Umumiy foyda/zarar: 0</p>
+  <div class="container">
+    <div id="login">
+      <h2>🔑 Kirish</h2>
+      <input type="password" id="code" placeholder="Kod kiriting">
+      <button onclick="login()">Kirish</button>
     </div>
 
-    <div class="log">
-      <h3>📝 Oxirgi yozuvlar</h3>
-      <div id="log-list"></div>
+    <div id="dashboard" class="hidden">
+      <h2>📊 Trader Dashboard</h2>
+      <form id="profitForm">
+        <input type="date" id="date" required>
+        <input type="number" id="amount" placeholder="Foyda/Zarar summasi" required>
+        <input type="text" id="note" placeholder="Izoh (ixtiyoriy)">
+        <button type="submit">➕ Qo‘shish</button>
+      </form>
+
+      <div class="stat">
+        <h3>📅 Statistikalar</h3>
+        <table id="statsTable">
+          <thead>
+            <tr>
+              <th>Sana</th>
+              <th>Summasi</th>
+              <th>Izoh</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
-    const CORRECT_PASSWORD = "alicho";
-    const SHEET_URL = "https://script.google.com/macros/s/AKfycbwK32URTwJYUF3AfLo6ayC7Evuc461cc96XaoNYTKThgvKBYsM0XTVYO6MKC2icuQ1Kkg/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwK32URTwJYUF3AfLo6ayC7Evuc461cc96XaoNYTKThgvKBYsM0XTVYO6MKC2icuQ1Kkg/exec";
+    const ACCESS_CODE = "alicho";
 
     function login() {
-      const pass = document.getElementById("password").value;
-      if (pass === CORRECT_PASSWORD) {
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("main-screen").classList.remove("hidden");
-        loadData();
+      const code = document.getElementById("code").value;
+      if (code === ACCESS_CODE) {
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        loadStats();
       } else {
-        document.getElementById("login-error").style.display = "block";
+        alert("❌ Kod noto‘g‘ri!");
       }
     }
 
-    document.getElementById("trade-form").addEventListener("submit", async (e) => {
+    document.getElementById("profitForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const formData = new FormData(e.target);
+      const entry = {
+        date: document.getElementById("date").value,
+        amount: document.getElementById("amount").value,
+        note: document.getElementById("note").value
+      };
 
-      try {
-        await fetch(SHEET_URL, { method: "POST", body: formData });
-        alert("✅ Muvaffaqiyatli saqlandi!");
-        e.target.reset();
-        loadData();
-      } catch (err) {
-        alert("❌ Xatolik: " + err.message);
-      }
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(entry)
+      });
+
+      e.target.reset();
+      loadStats();
     });
 
-    async function loadData() {
-      try {
-        const res = await fetch(SHEET_URL);
-        const data = await res.json();
+    async function loadStats() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
 
-        // Statistika
-        let total = data.reduce((sum, row) => sum + Number(row.profit), 0);
-        document.getElementById("total-profit").textContent =
-          "Umumiy foyda/zarar: " + total;
+      const tbody = document.querySelector("#statsTable tbody");
+      tbody.innerHTML = "";
 
-        // Log
-        let logList = document.getElementById("log-list");
-        logList.innerHTML = "";
-        data.slice(-5).reverse().forEach(row => {
-          let div = document.createElement("div");
-          div.className = "log-item";
-          div.textContent = `${row.date}: ${row.profit}`;
-          logList.appendChild(div);
-        });
-      } catch (err) {
-        console.error(err);
-      }
+      data.reverse().forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row.date}</td><td>${row.amount}</td><td>${row.note || ""}</td>`;
+        tbody.appendChild(tr);
+      });
     }
   </script>
 </body>
