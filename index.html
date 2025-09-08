@@ -4,50 +4,117 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trader Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #f0f6fc;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .container {
+      background: #161b22;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      padding: 20px;
+      width: 90%;
+      max-width: 800px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+      color: #58a6ff;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #f0f6fc;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #238636;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #2ea043;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #21262d;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media (max-width: 600px) {
+      .container {
+        max-width: 200px;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      input, button {
+        font-size: 12px;
+      }
+      li {
+        font-size: 12px;
+        flex-direction: column;
+        gap: 5px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <input type="date" id="date">
-  <input id="amount" placeholder="Foyda/Ziyon">
-  <input id="note" placeholder="Izoh">
-  <button id="addBtn">Qo‘shish</button>
-
-  <ul id="list"></ul>
+  <div class="container">
+    <h1>📊 Trader Dashboard</h1>
+    <div class="form-group">
+      <input type="date" id="date">
+      <input id="amount" placeholder="Foyda/Ziyon">
+      <input id="note" placeholder="Izoh">
+      <button id="addBtn">➕ Qo‘shish</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwK32URTwJYUF3AfLo6ayC7Evuc461cc96XaoNYTKThgvKBYsM0XTVYO6MKC2icuQ1Kkg/exec";
 
-    function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
-  const data = sheet.getDataRange().getValues();
-  const json = data.slice(1).map(r => ({
-    date: r[0],
-    amount: r[1],
-    note: r[2]
-  }));
-  return ContentService.createTextOutput(JSON.stringify(json))
-    .setMimeType(ContentService.MimeType.JSON)
-    .setHeader("Access-Control-Allow-Origin", "*");
-}
-
-function doPost(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
-  const body = JSON.parse(e.postData.contents);
-  sheet.appendRow([body.date, body.amount, body.note]);
-  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
-    .setMimeType(ContentService.MimeType.JSON)
-    .setHeader("Access-Control-Allow-Origin", "*");
-}
-
     async function load() {
-      const res = await fetch(API_URL);
-      const data = await res.json();
-      const ul = document.getElementById('list');
-      ul.innerHTML = '';
-      data.reverse().forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = `${item.date}: ${item.amount} ${item.note || ''}`;
-        ul.appendChild(li);
-      });
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        const ul = document.getElementById('list');
+        ul.innerHTML = '';
+        data.reverse().forEach(item => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${item.date}</span><span>${item.amount} ${item.note || ''}</span>`;
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        console.error("Xatolik:", err);
+      }
     }
 
     async function add() {
@@ -64,10 +131,8 @@ function doPost(e) {
       load();
     }
 
-    // Tugmaga funksiya ulash
     document.getElementById("addBtn").addEventListener("click", add);
 
-    // Dastlabki yuklash
     load();
   </script>
 </body>
