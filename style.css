@@ -3,7 +3,7 @@
     font-family: Arial, sans-serif; 
     margin: 0; 
     padding: 0; 
-    background: linear-gradient(135deg, #0a0a0a, #4b0000); 
+    background: black;
     color: #fff;
     display: flex;
     justify-content: center;
@@ -20,7 +20,7 @@
     z-index:9999;
   }
   #loginBox {
-    background: rgba(20,0,0,0.8);
+    /* background: rgba(20,0,0,0.8); */
     padding:20px;
     border-radius:15px;
     display:flex;
@@ -33,10 +33,12 @@
     width: 100%; padding: 8px; border-radius:8px; border:none; font-size:14px;
   }
   #loginBox button {
-    width: 100%; padding:8px; border:none; border-radius:8px; cursor:pointer; background:#800000; color:#fff;
+    width: 100%; padding:8px; border:none; border-radius:8px; cursor:pointer; background:#4CAF50; color:#fff;
     font-size:14px;
   }
-
+  #loginBox button:hover{
+    background-color: #800000;
+  }
   #container {
     background: rgba(0,0,0,0.6);
     padding: 15px;

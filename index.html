@@ -24,7 +24,7 @@
   <h1>Просто Аличо</h1>
 
   <form id="addForm">
-    <input type="number" id="amount" placeholder="Amount" required>
+    <input type="number" id="amount" placeholder="$" required style="text-align: center;">
     <button type="submit">Natijani qo`shish</button>
   </form>
 
@@ -110,7 +110,7 @@ async function fetchData() {
     tbody.appendChild(row);
   });
 
-  const average = data.length ? (data.reduce((sum, i) => sum + Number(i.amount), 0) / data.length).toFixed(2) : 0;
+  const average = data.length ? (data.reduce((sum, i) => sum + Number(i.amount) , 0) / data.length).toFixed(2) : 0;
 
   document.getElementById("totalProfit").innerText = totalProfit;
   document.getElementById("totalLoss").innerText = totalLoss;
