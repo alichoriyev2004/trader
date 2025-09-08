@@ -16,6 +16,28 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwK32URTwJYUF3AfLo6ayC7Evuc461cc96XaoNYTKThgvKBYsM0XTVYO6MKC2icuQ1Kkg/exec";
 
+    function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
+  const data = sheet.getDataRange().getValues();
+  const json = data.slice(1).map(r => ({
+    date: r[0],
+    amount: r[1],
+    note: r[2]
+  }));
+  return ContentService.createTextOutput(JSON.stringify(json))
+    .setMimeType(ContentService.MimeType.JSON)
+    .setHeader("Access-Control-Allow-Origin", "*");
+}
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
+  const body = JSON.parse(e.postData.contents);
+  sheet.appendRow([body.date, body.amount, body.note]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "success" }))
+    .setMimeType(ContentService.MimeType.JSON)
+    .setHeader("Access-Control-Allow-Origin", "*");
+}
+
     async function load() {
       const res = await fetch(API_URL);
       const data = await res.json();
