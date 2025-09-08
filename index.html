@@ -11,9 +11,12 @@
     padding: 20px; 
     background: linear-gradient(135deg, #1e1e2f, #3e3e5e); 
     color: #fff;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
   }
   h1 { text-align: center; color: #fff; }
-  form { max-width: 500px; margin: 20px auto; display: flex; flex-direction: column; gap: 10px; }
+  form { max-width: 500px; margin: 0 auto 20px; display: flex; flex-direction: column; gap: 10px; }
   input, textarea, button { padding: 8px; font-size: 16px; width: 100%; border-radius: 5px; border: none; }
   button { cursor: pointer; background-color: #4CAF50; color: #fff; transition: 0.3s; }
   button:hover { background-color: #45a049; }
@@ -21,8 +24,8 @@
   th, td { padding: 10px; border: 1px solid rgba(255,255,255,0.3); text-align: center; }
   th { background: rgba(0,0,0,0.5); color: #fff; }
   button.delete { background: #e74c3c; color: #fff; }
-  .profit { background-color: rgba(72, 219, 112,0.6); }  /* yashil */
-  .loss { background-color: rgba(239, 83, 80,0.6); }     /* qizil */
+  .profit { background-color: rgba(72, 219, 112,0.6); }  
+  .loss { background-color: rgba(239, 83, 80,0.6); }     
   #stats { max-width: 700px; margin: 20px auto; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; }
   #stats p { margin: 5px 0; font-weight: bold; }
   canvas { max-width: 700px; margin: 0 auto; display: block; background: rgba(0,0,0,0.1); border-radius: 8px; padding: 10px; }
@@ -33,7 +36,7 @@
   #loginScreen button { width: 100px; }
 
   @media (max-width: 600px) {
-    body { padding: 10px; }
+    body { padding: 10px; max-width: 200px; }
     table, th, td { font-size: 12px; }
     #loginScreen input { width: 150px; }
     #loginScreen button { width: 80px; }
@@ -88,7 +91,8 @@ function checkPassword() {
   if(input === password) {
     document.getElementById("loginScreen").style.display = "none";
   } else {
-    alert("Kod xato!");
+    alert("Kod xato! Sizni Telegram sahifangizga yo‘naltiraman.");
+    window.location.href = "https://t.me/al1_ch0";
   }
 }
 
@@ -138,7 +142,7 @@ async function fetchData() {
   } else {
     const ctx = document.getElementById('profitChart').getContext('2d');
     profitChart = new Chart(ctx, {
-      type: 'bar', // Tortburchak
+      type: 'bar',
       data: {
         labels: chartLabels,
         datasets: [{
@@ -150,7 +154,8 @@ async function fetchData() {
       options: {
         responsive: true,
         plugins: {
-          legend: { labels: { color: '#fff' } }
+          legend: { labels: { color: '#fff' } },
+          tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.y; } } }
         },
         scales: {
           x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.2)' } },
