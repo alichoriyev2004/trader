@@ -5,22 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trader Dashboard</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f0f2f5; }
-  h1 { text-align: center; color: #333; }
+  body { 
+    font-family: Arial, sans-serif; 
+    margin: 0; 
+    padding: 20px; 
+    background: linear-gradient(135deg, #1e1e2f, #3e3e5e); 
+    color: #fff;
+  }
+  h1 { text-align: center; color: #fff; }
   form { max-width: 500px; margin: 0 auto 20px; display: flex; flex-direction: column; gap: 10px; }
-  input, textarea, button { padding: 8px; font-size: 16px; width: 100%; }
-  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-  th, td { padding: 10px; border: 1px solid #ccc; text-align: center; }
-  th { background: #333; color: #fff; }
-  button.delete { background: red; color: #fff; border: none; cursor: pointer; }
-
-  /* Rangli qatorlar */
-  .profit { background-color: #d4edda; color: #155724; }  /* Yashil */
-  .loss { background-color: #f8d7da; color: #721c24; }    /* Qizil */
-
-  /* Statistika box */
-  #stats { max-width: 500px; margin: 20px auto; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  input, textarea, button { padding: 8px; font-size: 16px; width: 100%; border-radius: 5px; border: none; }
+  button { cursor: pointer; background-color: #4CAF50; color: #fff; transition: 0.3s; }
+  button:hover { background-color: #45a049; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; background: rgba(255,255,255,0.1); }
+  th, td { padding: 10px; border: 1px solid rgba(255,255,255,0.3); text-align: center; }
+  th { background: rgba(0,0,0,0.5); color: #fff; }
+  button.delete { background: #e74c3c; color: #fff; }
+  .profit { background-color: rgba(72, 219, 112,0.6); }  /* yashil */
+  .loss { background-color: rgba(239, 83, 80,0.6); }     /* qizil */
+  #stats { max-width: 700px; margin: 20px auto; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; }
   #stats p { margin: 5px 0; font-weight: bold; }
+  canvas { max-width: 700px; margin: 0 auto; display: block; background: rgba(0,0,0,0.1); border-radius: 8px; padding: 10px; }
 
   @media (max-width: 600px) {
     body { padding: 10px; }
@@ -44,6 +49,8 @@
   <p>O'rtacha foyda/ziyon: <span id="average">0</span></p>
 </div>
 
+<canvas id="profitChart"></canvas>
+
 <table>
   <thead>
     <tr>
@@ -56,8 +63,12 @@
   <tbody id="tableBody"></tbody>
 </table>
 
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
 const API_URL = "https://68bf023b9c70953d96ee79ca.mockapi.io/foyda/id";
+let profitChart;
 
 async function fetchData() {
   const res = await fetch(API_URL);
@@ -68,11 +79,14 @@ async function fetchData() {
   let totalProfit = 0;
   let totalLoss = 0;
 
+  // Chart uchun data
+  let chartLabels = [];
+  let chartData = [];
+
   data.forEach(item => {
     const date = new Date(item.date * 1000).toLocaleString();
     const row = document.createElement("tr");
 
-    // Rang berish
     const amountClass = item.amount > 0 ? "profit" : "loss";
     if(item.amount > 0) totalProfit += Number(item.amount);
     else totalLoss += Number(item.amount);
@@ -84,13 +98,48 @@ async function fetchData() {
       <td><button class="delete" onclick="deleteItem('${item.id}')">Delete</button></td>
     `;
     tbody.appendChild(row);
+
+    chartLabels.push(date);
+    chartData.push(Number(item.amount));
   });
 
-  // Statistikani hisoblash
   const average = data.length ? (data.reduce((sum, i) => sum + Number(i.amount), 0) / data.length).toFixed(2) : 0;
   document.getElementById("totalProfit").innerText = totalProfit;
   document.getElementById("totalLoss").innerText = totalLoss;
   document.getElementById("average").innerText = average;
+
+  // Chart yaratish yoki yangilash
+  if(profitChart) {
+    profitChart.data.labels = chartLabels;
+    profitChart.data.datasets[0].data = chartData;
+    profitChart.update();
+  } else {
+    const ctx = document.getElementById('profitChart').getContext('2d');
+    profitChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: 'Foyda / Ziyon',
+          data: chartData,
+          borderColor: 'lime',
+          backgroundColor: 'rgba(0,255,0,0.2)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: '#fff' } }
+        },
+        scales: {
+          x: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.2)' } },
+          y: { ticks: { color: '#fff' }, grid: { color: 'rgba(255,255,255,0.2)' } }
+        }
+      }
+    });
+  }
 }
 
 async function addItem(e) {
@@ -113,7 +162,6 @@ async function deleteItem(id) {
 }
 
 document.getElementById("addForm").addEventListener("submit", addItem);
-
 fetchData();
 </script>
 
