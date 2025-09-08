@@ -4,44 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trader Dashboard</title>
-<style>
-  body { 
-    font-family: Arial, sans-serif; 
-    margin: 0; 
-    padding: 20px; 
-    background: linear-gradient(135deg, #1e1e2f, #3e3e5e); 
-    color: #fff;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  h1 { text-align: center; color: #fff; }
-  form { max-width: 500px; margin: 0 auto 20px; display: flex; flex-direction: column; gap: 10px; }
-  input, textarea, button { padding: 8px; font-size: 16px; width: 100%; border-radius: 5px; border: none; }
-  button { cursor: pointer; background-color: #4CAF50; color: #fff; transition: 0.3s; }
-  button:hover { background-color: #45a049; }
-  table { width: 100%; border-collapse: collapse; margin-top: 20px; background: rgba(255,255,255,0.1); }
-  th, td { padding: 10px; border: 1px solid rgba(255,255,255,0.3); text-align: center; }
-  th { background: rgba(0,0,0,0.5); color: #fff; }
-  button.delete { background: #e74c3c; color: #fff; }
-  .profit { background-color: rgba(72, 219, 112,0.6); }  
-  .loss { background-color: rgba(239, 83, 80,0.6); }     
-  #stats { max-width: 700px; margin: 20px auto; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; }
-  #stats p { margin: 5px 0; font-weight: bold; }
-  canvas { max-width: 700px; margin: 0 auto; display: block; background: rgba(0,0,0,0.1); border-radius: 8px; padding: 10px; }
-
-  /* Kirish oynasi */
-  #loginScreen { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); display:flex; justify-content:center; align-items:center; flex-direction:column; z-index:9999; }
-  #loginScreen input { width: 250px; margin-bottom: 10px; }
-  #loginScreen button { width: 100px; }
-
-  @media (max-width: 600px) {
-    body { padding: 10px; max-width: 200px; }
-    table, th, td { font-size: 12px; }
-    #loginScreen input { width: 150px; }
-    #loginScreen button { width: 80px; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -65,7 +28,7 @@
   <p>O'rtacha foyda/ziyon: <span id="average">0</span></p>
 </div>
 
-<canvas id="profitChart"></canvas>
+
 
 <table>
   <thead>
