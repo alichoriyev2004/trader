@@ -13,6 +13,15 @@
   th, td { padding: 10px; border: 1px solid #ccc; text-align: center; }
   th { background: #333; color: #fff; }
   button.delete { background: red; color: #fff; border: none; cursor: pointer; }
+
+  /* Rangli qatorlar */
+  .profit { background-color: #d4edda; color: #155724; }  /* Yashil */
+  .loss { background-color: #f8d7da; color: #721c24; }    /* Qizil */
+
+  /* Statistika box */
+  #stats { max-width: 500px; margin: 20px auto; padding: 15px; background: #fff; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+  #stats p { margin: 5px 0; font-weight: bold; }
+
   @media (max-width: 600px) {
     body { padding: 10px; }
     table, th, td { font-size: 12px; }
@@ -21,45 +30,67 @@
 </head>
 <body>
 
-<h1>Trader Dashboard</h1>
+<h1>Staristika Alicho</h1>
 
 <form id="addForm">
   <input type="number" id="amount" placeholder="Amount" required>
   <textarea id="note" placeholder="Note"></textarea>
-  <button type="submit">Add Record</button>
+  <button type="submit">Natijani qo`shish</button>
 </form>
+
+<div id="stats">
+  <p>Umumiy foyda: <span id="totalProfit">0</span></p>
+  <p>Umumiy ziyon: <span id="totalLoss">0</span></p>
+  <p>O'rtacha foyda/ziyon: <span id="average">0</span></p>
+</div>
 
 <table>
   <thead>
     <tr>
-      <th>Date</th>
-      <th>Amount</th>
-      <th>Note</th>
-      <th>Action</th>
+      <th>Sana</th>
+      <th>Foyda / Ziyon</th>
+      <th>Izoh</th>
+      <th>O`zgartirish</th>
     </tr>
   </thead>
   <tbody id="tableBody"></tbody>
 </table>
 
 <script>
-const API_URL = "https://68bf023b9c70953d96ee79ca.mockapi.io/foyda";
+const API_URL = "https://68bf023b9c70953d96ee79ca.mockapi.io/foyda/id";
 
 async function fetchData() {
   const res = await fetch(API_URL);
   const data = await res.json();
   const tbody = document.getElementById("tableBody");
   tbody.innerHTML = "";
+
+  let totalProfit = 0;
+  let totalLoss = 0;
+
   data.forEach(item => {
     const date = new Date(item.date * 1000).toLocaleString();
     const row = document.createElement("tr");
+
+    // Rang berish
+    const amountClass = item.amount > 0 ? "profit" : "loss";
+    if(item.amount > 0) totalProfit += Number(item.amount);
+    else totalLoss += Number(item.amount);
+
     row.innerHTML = `
       <td>${date}</td>
-      <td>${item.amount}</td>
+      <td class="${amountClass}">${item.amount}</td>
       <td>${item.note}</td>
       <td><button class="delete" onclick="deleteItem('${item.id}')">Delete</button></td>
     `;
     tbody.appendChild(row);
   });
+
+  // Statistikani hisoblash
+  const average = data.length ? (data.reduce((sum, i) => sum + Number(i.amount), 0) / data.length).toFixed(2) : 0;
+  document.getElementById("totalProfit").innerText = totalProfit;
+  document.getElementById("totalLoss").innerText = totalLoss;
+  document.getElementById("average").innerText = average;
 }
 
 async function addItem(e) {
