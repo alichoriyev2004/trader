@@ -9,7 +9,7 @@
     font-family: Arial, sans-serif; 
     margin: 0; 
     padding: 0; 
-    background: linear-gradient(135deg, #0a0a0a, #4b0000); /* To'q qora -> Bordo gradiyenti */
+    background: linear-gradient(135deg, #0a0a0a, #4b0000); 
     color: #fff;
     display: flex;
     justify-content: center;
@@ -63,7 +63,7 @@
   }
 
   form { width: 100%; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-  input, textarea, button { padding: 5px; font-size: 12px; width: 100%; border-radius: 5px; border: none; }
+  input, button { padding: 5px; font-size: 12px; width: 100%; border-radius: 5px; border: none; }
   button { cursor: pointer; background-color: #4CAF50; color: #fff; transition: 0.3s; font-size: 12px; }
   button:hover { background-color: #45a049; }
 
@@ -76,7 +76,6 @@
   #stats { width: 100%; margin-bottom: 10px; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 5px; font-size: 12px; }
   #stats p { margin: 3px 0; font-weight: bold; }
 
-  /* Xisob-kitob panel */
   #calculator { 
     width:100%; 
     background: rgba(0,0,0,0.5); 
@@ -109,7 +108,6 @@
 
   <form id="addForm">
     <input type="number" id="amount" placeholder="Amount" required>
-    <textarea id="note" placeholder="Note"></textarea>
     <button type="submit">Natijani qo`shish</button>
   </form>
 
@@ -126,7 +124,7 @@
       <tr>
         <th>Sana</th>
         <th>Foyda / Ziyon</th>
-        <th>Izoh</th>
+        <th>O'chirish</th>
       </tr>
     </thead>
     <tbody id="tableBody"></tbody>
@@ -190,7 +188,7 @@ async function fetchData() {
     row.innerHTML = `
       <td>${date}</td>
       <td class="${amountClass}">${item.amount}</td>
-      <td>${item.note}</td>
+      <td><button onclick="deleteItem('${item.id}')">O'chirish</button></td>
     `;
     tbody.appendChild(row);
   });
@@ -208,21 +206,26 @@ async function fetchData() {
 async function addItem(e){
   e.preventDefault();
   const amount = document.getElementById("amount").value;
-  const note = document.getElementById("note").value;
   const date = Math.floor(Date.now() / 1000);
 
   await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ date, amount: Number(amount), note })
+    body: JSON.stringify({ date, amount: Number(amount) })
   });
 
   document.getElementById("addForm").reset();
   fetchData();
 }
 
+// O'chirish funksiyasi
+async function deleteItem(id){
+  await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+  fetchData();
+}
+
 // Xisob-kitob funksiyasi (Shanba va Yakshanba dam olish)
-const weekendDays = [6,0]; // 6-Shanba, 0-Yakshanba
+const weekendDays = [6,0]; 
 
 function calculateGoal() {
   const goal = Number(document.getElementById("goalAmount").value);
